@@ -47,6 +47,8 @@ BG.guides = {
         text = "Si le das tú el golpe final, te llevas su recompensa más 1 punto, y su recompensa vuelve a cero. Los puntos de 90 días hacen el ranking de cazadores." },
       { icon = "Interface\\Icons\\Ability_Hunter_MarkedForDeath", title = "Cuidado, está cerca",
         text = "Cuando veas a un buscado (en tu objetivo o en su placa de nombre), te avisa y lleva una calavera roja sobre el nombre." },
+      { icon = "Interface\\Icons\\INV_Misc_Gear_01", title = "Avisos sin molestar",
+        text = "¿Te molestan los avisos en mitad de la pantalla? Abajo a la derecha (o con /bg sebusca avisos) pásalos al chat, sin ventana ni sonido, o quítalos." },
     },
   },
   rankings = {

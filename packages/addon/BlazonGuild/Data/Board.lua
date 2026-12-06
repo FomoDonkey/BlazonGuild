@@ -698,6 +698,9 @@ Board.letters = {
   ["0.29.4"] = {
     "Ya no sale «BlazonGuild ha registrado un error interno» al combatir: en combate el addon pedía al juego el mensaje del día de la hermandad, y el juego no lo deja. Ahora lo lee al acabar el combate.",
   },
+  ["0.30.0"] = {
+    "«Se busca»: sus avisos (te han matado, un buscado cerca, alguien entra en la lista o cobra su recompensa) pueden ir solo al chat, sin ventana en mitad de la pantalla ni sonido, o quitarse. En esa pantalla, abajo a la derecha, o con /bg sebusca avisos.",
+  },
 }
 
 -- A first install has nothing to catch up on: it starts at the current version, and only later updates

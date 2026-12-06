@@ -136,6 +136,64 @@ await t.check('quien lo apaga no apunta nada suyo', async () => {
   return b === 0 || `apuntó igualmente: ${b}`;
 });
 
+// The notices, each member's choice (0.30.0): Peregrino «solo en el chat», Tarek «ninguno», Bruno «en pantalla» (as
+// always), so the test also sees that there was something to tell.
+await t.check('avisos «solo en el chat»: una línea en el chat, sin ventana ni sonido; «ninguno»: nada; y la lista sigue igual', async () => {
+  await peregrino.run('assert(BG.Wanted.SetAlertMode("chat"))');
+  await tarek.run('assert(BG.Wanted.SetAlertMode("off"))');
+  // (the sound of a notice; a dialog that opens meanwhile, like the Armory's «¿Compartes tu equipo?», has its own)
+  const reset = 'BG.lastNotice = nil BG.Wanted.lastLine = nil SIM.log = {} __sounds = 0 __realSound = __realSound or BG.Sound BG.Sound = function(key) if key == "TELL_MESSAGE" then __sounds = __sounds + 1 end return __realSound(key) end';
+  for (const c of net.clients) await c.run(reset);
+  const quiet = async (c) => get(c, 'return (BG.lastNotice and ("ventana: " .. BG.lastNotice.title) or "") .. (__sounds > 0 and (" sonidos: " .. __sounds) or "")');
+  const line = async (c) => get(c, 'return BG.Wanted.lastLine or ""');
+  const out = [];
+  // three deaths: in the chat for Peregrino, the guild-wide «Se busca» on Bruno's screen, nothing for Tarek
+  await die(peregrino, HORDE);
+  await die(peregrino, HORDE, { ago: 1 });
+  await die(peregrino, HORDE, { ago: 2 });
+  if (!(await line(peregrino)).includes('Te ha matado Grosh Rompehuesos')) out.push(`chat de Peregrino: ${await line(peregrino)}`);
+  const logged = await get(peregrino, 'local n = 0 for _, l in ipairs(SIM.log) do if l:find("Te ha matado Grosh Rompehuesos", 1, true) then n = n + 1 end end return n');
+  if (logged !== 3) out.push(`líneas en el chat de Peregrino: ${logged}`);
+  await net.advance(4);
+  const b = await bounty(tarek);
+  if (b < 3) out.push(`recompensa ${b}`);
+  const toBruno = await notice(bruno);
+  if (!toBruno.startsWith('Se busca: Grosh Rompehuesos|Ha matado a El Peregrino')) out.push(`aviso a Bruno: ${toBruno}`);
+  // a sighting: a line for Peregrino; nothing for Tarek, and not even counted as told (turned on, it tells at once)
+  const sight = `SIM.units.nameplate4 = { "Grosh", "Rompehuesos" } SIM.unitGuids.nameplate4 = ${JSON.stringify(HORDE)} SIM.fire("NAME_PLATE_UNIT_ADDED", "nameplate4")`;
+  await peregrino.run(`BG.Wanted.saw = {} ${sight}`);
+  if (!(await line(peregrino)).includes('Cerca: Grosh Rompehuesos, se busca')) out.push(`cerca, Peregrino: ${await line(peregrino)}`);
+  await tarek.run(`BG.Wanted.saw = {} ${sight}`);
+  if ((await quiet(tarek)) || (await line(tarek))) out.push(`cerca, Tarek con «ninguno»: ${await quiet(tarek)} ${await line(tarek)}`);
+  await tarek.run(`assert(BG.Wanted.SetAlertMode("screen")) ${sight}`);
+  const back = await notice(tarek);
+  if (!back.startsWith('Cerca: Grosh Rompehuesos, se busca')) out.push(`Tarek, al volver a «en pantalla»: ${back}`);
+  await tarek.run(`assert(BG.Wanted.SetAlertMode("off")) ${reset}`);
+  // Peregrino collects the bounty: a line for him, Bruno's screen hears it, Tarek nothing
+  await peregrino.run(`SIM.fire("PARTY_KILL", SIM.me.guid, ${JSON.stringify(HORDE)})`);
+  if (!(await line(peregrino)).includes('Has cazado a Grosh Rompehuesos')) out.push(`caza, Peregrino: ${await line(peregrino)}`);
+  await net.advance(4);
+  const kill = await notice(bruno);
+  if (!kill.startsWith('El Peregrino ha cazado a Grosh Rompehuesos')) out.push(`caza, Bruno: ${kill}`);
+  for (const c of [peregrino, tarek]) {
+    const q = await quiet(c);
+    if (q) out.push(`${c.name}: ${q}`);
+  }
+  if (await line(tarek)) out.push(`Tarek con «ninguno» tiene una línea: ${await line(tarek)}`);
+  // the list and the hunters, the same for everyone
+  const hunters = await get(tarek, 'local t = {} for _, h in ipairs(BG.Wanted.Hunters()) do t[#t + 1] = h.name .. ":" .. h.n end return table.concat(t, ",") .. "|" .. #BG.Wanted.Board()');
+  if (!hunters.startsWith('Tarek Vientoalto:5,El Peregrino:') || !hunters.endsWith('|0')) out.push(`lista: ${hunters}`);
+  for (const c of net.clients) await c.run('BG.Wanted.SetAlertMode("screen") BG.Sound = __realSound or BG.Sound');
+  const stored = await get(peregrino, 'return tostring(BG.db.settings.wantedAlerts)');
+  if (stored !== 'nil') out.push(`«en pantalla» no vuelve a lo de siempre: ${stored}`);
+  return out.length === 0 || out.join(' ; ');
+});
+
+await t.check('el modo de los avisos solo acepta los tres que hay', async () => {
+  const r = await get(peregrino, 'local ok, w = BG.Wanted.SetAlertMode("ventana") return tostring(ok) .. "|" .. tostring(w) .. "|" .. BG.Wanted.AlertMode()');
+  return r === 'nil|modo|screen' || r;
+});
+
 await t.check('honores: mejor cazador y fiel a las raids (ya no hay honor del nivel máximo); salen en la ficha', async () => {
   for (const c of net.clients) await c.run('BG.Board.Log("max", "Bruno Hierrosol llega al nivel 60", "Bruno Hierrosol")');
   const raid = await get(peregrino, 'local r = assert(BG.Raids.Save(nil, { inst = "MC", start = time() + 30 })) return r.id');
@@ -232,6 +290,33 @@ await t.check('pantallas: «Se busca», «Lo último» y Rankings y honores, y n
     r.cards[3]:Click()
     if r.board.head:GetText() ~= "Mayor donante" then return "al pulsar otro honor: " .. tostring(r.board.head:GetText()) end
     return true`);
+});
+
+await t.check('pantalla: el botón de avisos pasa por «en pantalla», «solo en el chat» y «ninguno», sin que nada se salga; y /bg sebusca avisos', async () => {
+  return get(peregrino, `
+    BG.Wanted.SetAlertMode("screen")
+    if not (BG.window and BG.window:IsShown()) then BG:ToggleWindow() end
+    BG:ShowView("pvp") SIM.layout(834, 604)
+    local f = BG.window.viewFrames.pvp
+    if f.guide then f.guide:Hide() end
+    local seen = {}
+    for i = 1, 4 do
+      local out = SIM.CheckLayout(f)
+      if #out > 0 then return BG.Wanted.AlertMode() .. ": " .. out[1] end
+      local note, how = SIM.Rect(f.alertsNote), SIM.Rect(f.how)
+      if note.t < how.b then return BG.Wanted.AlertMode() .. ": la nota de los avisos pisa «Cómo se cuenta»" end
+      seen[#seen + 1] = BG.Wanted.AlertMode() .. "=" .. f.alerts.text.__text
+      if i < 4 then f.alerts:Click() SIM.layout(834, 604) end
+    end
+    local want = "screen=Avisos: en pantalla,chat=Avisos: solo en el chat,off=Avisos: ninguno,screen=Avisos: en pantalla"
+    if table.concat(seen, ",") ~= want then return table.concat(seen, ",") end
+    SIM.log = {}
+    SlashCmdList.BLAZONGUILD("sebusca avisos")
+    local said = SIM.log[#SIM.log] or ""
+    if BG.Wanted.AlertMode() ~= "chat" or not said:find("solo en el chat", 1, true) then return "comando: " .. BG.Wanted.AlertMode() .. " / " .. said end
+    if f.alerts.text.__text ~= "Avisos: solo en el chat" then return "la pantalla no se ha puesto al día: " .. f.alerts.text.__text end
+    SlashCmdList.BLAZONGUILD("sebusca avisos") SlashCmdList.BLAZONGUILD("sebusca avisos")
+    return BG.Wanted.AlertMode() == "screen" or ("tras tres veces: " .. BG.Wanted.AlertMode())`);
 });
 
 await t.check('ningún error interno y límites del juego respetados', async () => {

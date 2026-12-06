@@ -4,6 +4,17 @@ All notable changes to the FOREVER product ecosystem are documented in this file
 
 ---
 
+## [0.34.0] — 2026-12-06 — Addon 0.30.0: los avisos de «Se busca», en pantalla, en el chat o ninguno
+
+### Añadido
+- **Avisos de «Se busca» a elegir** (el autor, 2026-12-06: «que las alertas de se busca, en vez de salir en mitad de la pantalla, puedas esconderlas y que te siga avisando de forma más limpia sin molestar, ni necesidad de quitártelas del todo»). Los cinco avisos de «Se busca» (te han matado, has cazado, un buscado cerca, alguien entra en la lista, un compañero cobra una recompensa) salían siempre como ventana arriba, en mitad de la pantalla, con sonido. Ahora cada miembro elige con un botón en esa pantalla, abajo a la derecha, o con `/bg sebusca avisos` (pasa al siguiente):
+  - **En pantalla** (como siempre, lo de por defecto).
+  - **Solo en el chat**: una línea con el icono y el título en color, sin ventana ni sonido, traducida como el aviso.
+  - **Ninguno**: nada; un buscado visto sin avisar no cuenta como avisado, así que al volver a encenderlos el siguiente avistamiento avisa en seguida.
+  - La lista, los cazadores, lo que se apunta y la calavera sobre el nombre no cambian (la calavera sigue con `/bg marcas`). Se guarda para toda la cuenta, como los demás ajustes, en `BlazonGuildDB.settings.wantedAlerts` (`"chat"`, `"off"`; nada = en pantalla).
+- La guía de «Se busca» tiene un paso más («Avisos sin molestar»), `/bg ayuda` el comando y la carta de la 0.30.0 lo cuenta. 16 textos nuevos, en los 6 idiomas.
+- `tests/wanted.mjs`: tres comprobaciones nuevas (en el chat sin ventana ni sonido, ninguno sin nada y la lista igual para todos; solo los tres modos; el botón pasa por los tres sin que nada se salga y `/bg sebusca avisos`). Comprobado que fallan con los avisos siempre en pantalla. 365 comprobaciones.
+
 ## [0.33.5] — 2026-11-23 — Addon 0.29.4: el mensaje del día, nunca en combate
 
 ### Arreglado

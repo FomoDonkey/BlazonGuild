@@ -121,6 +121,7 @@ You can use it alone from the first minute: the roster, the map's zones and your
 - When a member is killed out in the world, the killer goes on the list, with a bounty that grows with every member they kill.
 - Land the killing blow and you collect the bounty. There's a 90-day hunters' ranking.
 - Wanted players wear a red skull over their name, and you're warned when one is near.
+- Its notices are your choice: on screen, as one quiet line in the chat (no pop-up, no sound), or none at all.
 
 ### 🏆 Rankings and honours
 
@@ -271,6 +272,7 @@ You can use it alone from the first minute: the roster, the map's zones and your
 | `/bg prueba` · `/bg estado` | Tests the messages and shows the connection |
 | `/bg autoprueba` | Checks the addon in your game (report to copy) |
 | `/bg arena` · `/bg sebusca` | Opens the Arena · «Wanted» |
+| `/bg sebusca avisos` | «Wanted» notices: on screen, chat only or none |
 | `/bg duelo` | Face to face of the duel in your target |
 | `/bg marcas` | Shows or hides the crests over names and in chat |
 | `/bg minimapa` | Shows or hides the minimap button |
@@ -313,6 +315,7 @@ Type `/bg autoprueba`, press «Copy» and paste the report in the comments, alon
 
 ## 🆕 What's new
 
+- **0.30.0:** «Wanted» notices can go to the chat only, as one quiet line with no pop-up in the middle of the screen and no sound, or be turned off. On the «Wanted» screen, bottom right, or with `/bg sebusca avisos`.
 - **0.29.2:** the Armory shows every item's name and icon (it said «Item 6189» with a question mark), and your own item's tooltip no longer comes twice.
 - **0.29.0:** it uses less: almost half the memory (it keeps only your language), and big guilds' member updates cost several times less.
 - **0.28.0:** dungeons and raids are WoW Forever's own, with the game's names: its 28 dungeons (the 9 new ones included, like Hall of Thanes or Blackmaw Hold) and its three raids, The Barrow Deeps, Hyjal Summit and Onyxia's Lair.

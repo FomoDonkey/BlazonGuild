@@ -88,6 +88,45 @@ function Wanted.SetEnabled(on)
   return true
 end
 
+-- How the notices of «Se busca» reach you (your death, your kill, a wanted foe nearby, a new wanted foe, a bounty
+-- collected), the member's own choice (an author's request, 2026-12-06: "en vez de salir en mitad de la pantalla
+-- puedas esconderlas y que te siga avisando de forma más limpia"): "screen", the notice at the top of the screen
+-- with its sound (as always, the default); "chat", one line in the chat box, with no window and no sound; "off",
+-- none. The list, the hunters, the recording and the red skull over the name stay as they are (the skull has
+-- /bg marcas).
+local ALERT_MODES = { screen = "chat", chat = "off", off = "screen" } -- (each one and the next, for the button)
+
+function Wanted.AlertMode()
+  local m = BG.db and BG.db.settings and BG.db.settings.wantedAlerts
+  return ALERT_MODES[m] and m or "screen"
+end
+
+function Wanted.SetAlertMode(mode)
+  if not ALERT_MODES[mode] then
+    return nil, "modo"
+  end
+  BG.db.settings.wantedAlerts = mode ~= "screen" and mode or nil
+  BG:Fire("BG_WANTED_CHANGED")
+  return true
+end
+
+function Wanted.NextAlertMode()
+  return ALERT_MODES[Wanted.AlertMode()]
+end
+
+local function alert(title, text, opts)
+  local mode = Wanted.AlertMode()
+  if mode == "screen" then
+    return BG:Notify(title, text, opts)
+  elseif mode == "chat" then
+    -- (each piece translated by itself, as the notice does: joined, they would match no text)
+    local line = "|cffd0b078BlazonGuild|r |T" .. opts.icon .. ":14:14:0:0|t " .. BG.colorize(BG.T(title), BG.color[opts.kind] or BG.color.text)
+      .. "  " .. BG.T(text)
+    print(line)
+    Wanted.lastLine = line
+  end
+end
+
 -- Proof --------------------------------------------------------------------------------------------------------------
 -- A player of the other faction, as this client proves it from his GUID: { name, class }, or nil and why.
 function Wanted.FoeOf(guid, hint)
@@ -175,12 +214,12 @@ local function record(k, foe)
   local after = Wanted.Foe(foe.name)
   if k == "D" then
     Wanted.stats.deaths = Wanted.stats.deaths + 1
-    BG:Notify("Te ha matado " .. foe.name, "Ya está en «Se busca», con " .. (after and after.bounty or 1) .. " de recompensa. Quien de la hermandad lo cace se la lleva.",
+    alert("Te ha matado " .. foe.name, "Ya está en «Se busca», con " .. (after and after.bounty or 1) .. " de recompensa. Quien de la hermandad lo cace se la lleva.",
       { kind = "warning", icon = "Interface\\Icons\\Ability_Rogue_FeignDeath", view = "pvp" })
   else
     Wanted.stats.kills = Wanted.stats.kills + 1
     local paid = (before and before.bounty or 0) + 1
-    BG:Notify("Has cazado a " .. foe.name, "+" .. paid .. (paid == 1 and " punto" or " puntos") .. " de cazador" .. ((before and before.bounty or 0) > 0 and ": te llevas su recompensa." or "."),
+    alert("Has cazado a " .. foe.name, "+" .. paid .. (paid == 1 and " punto" or " puntos") .. " de cazador" .. ((before and before.bounty or 0) > 0 and ": te llevas su recompensa." or "."),
       { kind = "success", icon = "Interface\\Icons\\Ability_Hunter_SniperShot", view = "pvp" })
   end
   BG:Fire("BG_WANTED_CHANGED")
@@ -425,15 +464,15 @@ function Wanted.Observe(unit)
   end
   local name = Names.Unit(unit)
   local f = name and Wanted.Foe(name)
-  if not f or f.bounty <= 0 then
-    return
+  if not f or f.bounty <= 0 or Wanted.AlertMode() == "off" then
+    return -- (with no notices, not even counted as told: turned on again, the next sighting tells)
   end
   local last = Wanted.saw[f.name]
   if last and GetTime() - last < SIGHT_GAP then
     return
   end
   Wanted.saw[f.name] = GetTime()
-  BG:Notify("Cerca: " .. f.name .. ", se busca", "Recompensa " .. f.bounty .. ". Ha matado a " .. f.deaths .. (f.deaths == 1 and " miembro" or " miembros") .. ". Cuidado.",
+  alert("Cerca: " .. f.name .. ", se busca", "Recompensa " .. f.bounty .. ". Ha matado a " .. f.deaths .. (f.deaths == 1 and " miembro" or " miembros") .. ". Cuidado.",
     { kind = "warning", icon = "Interface\\Icons\\Ability_Hunter_MarkedForDeath", view = "pvp" })
 end
 
@@ -497,11 +536,11 @@ BG:On("BG_RECORD", function(kind, r, old)
   if r.d.k == "D" then
     local before = f.bounty - (gank(r.d) and 2 or 1)
     if f.bounty >= WANTED_AT and before < WANTED_AT then
-      BG:Notify("Se busca: " .. f.name, "Ha matado a " .. r.by .. (r.d.zone and (" en " .. r.d.zone) or "") .. ". Recompensa " .. f.bounty .. ".",
+      alert("Se busca: " .. f.name, "Ha matado a " .. r.by .. (r.d.zone and (" en " .. r.d.zone) or "") .. ". Recompensa " .. f.bounty .. ".",
         { kind = "warning", icon = "Interface\\Icons\\Ability_Hunter_MarkedForDeath", view = "pvp" })
     end
   elseif f.lastHunter and Names.Same(f.lastHunter, r.by) then
-    BG:Notify(r.by .. " ha cazado a " .. f.name, (r.d.zone and ("En " .. r.d.zone .. ". ") or "") .. "Le cuenta en el ranking de cazadores.",
+    alert(r.by .. " ha cazado a " .. f.name, (r.d.zone and ("En " .. r.d.zone .. ". ") or "") .. "Le cuenta en el ranking de cazadores.",
       { kind = "success", icon = "Interface\\Icons\\Ability_Hunter_SniperShot", view = "pvp" })
   end
   BG:Fire("BG_WANTED_CHANGED")

@@ -2872,5 +2872,21 @@
  "Marcas: el escudo sobre los nombres y el aro del retrato de tu objetivo ya no tocan en combate los marcos protegidos del juego, que podían sacar «Las acciones de interfaz han fallado debido a este add-on» en la lista de accesorios.",
  "Si el juego bloquea algo del addon, queda guardado con su origen en Administración, «Errores internos», para poder arreglarlo.",
  "Quien lo instala ve un aviso que dice cómo abrirlo: /bg o el escudo junto al minimapa.",
- "Ya no sale «BlazonGuild ha registrado un error interno» al combatir: en combate el addon pedía al juego el mensaje del día de la hermandad, y el juego no lo deja. Ahora lo lee al acabar el combate."
+ "Ya no sale «BlazonGuild ha registrado un error interno» al combatir: en combate el addon pedía al juego el mensaje del día de la hermandad, y el juego no lo deja. Ahora lo lee al acabar el combate.",
+ "Avisos: en pantalla",
+ "Avisos: solo en el chat",
+ "Avisos: ninguno",
+ "Salen arriba, en mitad de la pantalla. Pulsa y pasan al chat, sin ventana ni sonido.",
+ "Una línea en el chat, sin ventana ni sonido. Pulsa otra vez para no recibir ninguno.",
+ "Ningún aviso: la lista, los cazadores y la calavera sobre su nombre siguen igual.",
+ "avisos",
+ "avisos de «Se busca» en pantalla (/bg sebusca avisos los cambia).",
+ "avisos de «Se busca» solo en el chat, sin ventana ni sonido (/bg sebusca avisos los cambia).",
+ "avisos de «Se busca» apagados (/bg sebusca avisos los cambia).",
+ "/bg sebusca avisos  avisos de «Se busca»: en pantalla, solo en el chat o ninguno",
+ "Avisos sin molestar",
+ "¿Te molestan los avisos en mitad de la pantalla? Abajo a la derecha (o con /bg sebusca avisos) pásalos al chat, sin ventana ni sonido, o quítalos.",
+ "«Se busca»: sus avisos (te han matado, un buscado cerca, alguien entra en la lista o cobra su recompensa) pueden ir solo al chat, sin ventana en mitad de la pantalla ni sonido, o quitarse. En esa pantalla, abajo a la derecha, o con /bg sebusca avisos.",
+ "modo",
+ "screen"
 ]

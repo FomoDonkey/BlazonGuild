@@ -217,6 +217,7 @@ BG.commands.ayuda = function()
     "/bg escala 0.6–1.6  tamaño de la ventana",
     "/bg minimapa  muestra u oculta el botón del minimapa",
     "/bg sebusca  abre «Se busca»",
+    "/bg sebusca avisos  avisos de «Se busca»: en pantalla, solo en el chat o ninguno",
     "/bg arena  abre la Arena",
     "/bg duelo  cara a cara del duelo que tienes en tu objetivo",
     "/bg marcas  muestra u oculta las marcas sobre los nombres y en el chat",

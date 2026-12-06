@@ -92,6 +92,7 @@ Lo instalas, aceptas una vez la página de privacidad (escrita para que se entie
 - **¿Alguien de la otra facción mata a un miembro fuera de mazmorras?** Tu addon lee el resumen de muerte del juego y lo mete en «Se busca» con su recompensa, que sube con cada compañero que mata.
 - **Dale tú el golpe final** y te llevas la recompensa: hay ranking de cazadores.
 - **Los buscados llevan una calavera roja** sobre el nombre, y te avisa «Cerca» cuando aparece uno.
+- Sus avisos, como quieras: en pantalla, como una línea discreta en el chat (sin ventana ni sonido) o ninguno.
 
 ## 🏆 Rankings y honores
 
@@ -186,6 +187,7 @@ Varias hermandades amigas se unen, y cada una sigue con su maestro y sus normas.
 | `/bg prueba` · `/bg estado` | Prueba los mensajes y enseña la conexión |
 | `/bg autoprueba` | Comprueba el addon en tu juego (informe para copiar) |
 | `/bg arena` · `/bg sebusca` | Abre la Arena · «Se busca» |
+| `/bg sebusca avisos` | Avisos de «Se busca»: en pantalla, solo en el chat o ninguno |
 | `/bg duelo` | Cara a cara del duelo de tu objetivo |
 | `/bg marcas` | Muestra u oculta los escudos sobre los nombres y en el chat |
 | `/bg minimapa` | Muestra u oculta el botón del minimapa |

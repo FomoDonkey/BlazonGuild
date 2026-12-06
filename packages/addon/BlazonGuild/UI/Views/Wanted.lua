@@ -1,6 +1,7 @@
 -- «Se busca» (the menu's JcJ slot). Left: the wanted foes (bounty, how many members they killed, where) or what
 -- happened lately (each death and each kill, with "Quitar" for its author and the organisers). Right: the hunters
--- of the last 90 days, how it works in two lines, and the member's own switch (record my deaths and kills).
+-- of the last 90 days, how it works in two lines, and the member's own switches: where the notices of «Se busca»
+-- go (on screen, only in the chat, or none) and recording my deaths and kills.
 local _, BG = ...
 local UI, C = BG.UI, BG.color
 local W, Names, Store = BG.Wanted, BG.Names, BG.Store
@@ -81,6 +82,20 @@ local function fillRecent(c, r)
 end
 
 -- View ---------------------------------------------------------------------------------------------------------------
+-- Where the notices go (Data/Wanted.lua, Wanted.AlertMode): the button shows the one in use, and a click passes to
+-- the next.
+local ALERT_LABEL = { screen = "Avisos: en pantalla", chat = "Avisos: solo en el chat", off = "Avisos: ninguno" }
+local ALERT_NOTE = {
+  screen = "Salen arriba, en mitad de la pantalla. Pulsa y pasan al chat, sin ventana ni sonido.",
+  chat = "Una línea en el chat, sin ventana ni sonido. Pulsa otra vez para no recibir ninguno.",
+  off = "Ningún aviso: la lista, los cazadores y la calavera sobre su nombre siguen igual.",
+}
+local ALERT_SAID = {
+  screen = "avisos de «Se busca» en pantalla (/bg sebusca avisos los cambia).",
+  chat = "avisos de «Se busca» solo en el chat, sin ventana ni sonido (/bg sebusca avisos los cambia).",
+  off = "avisos de «Se busca» apagados (/bg sebusca avisos los cambia).",
+}
+
 local TABS = { { value = "board", label = "Se busca" }, { value = "recent", label = "Lo último" } }
 
 BG:RegisterView("pvp", {
@@ -137,6 +152,16 @@ BG:RegisterView("pvp", {
     f.switchNote = UI.Text(right, 11, C.text3, { wrap = true })
     f.switchNote:SetPoint("BOTTOMLEFT", f.switch, "TOPLEFT", 0, 8)
     f.switchNote:SetPoint("RIGHT", -16, 0)
+    f.alerts = UI.Button(right, "", { height = 26 })
+    f.alerts:SetPoint("BOTTOMLEFT", f.switchNote, "TOPLEFT", 0, 14)
+    f.alerts:SetPoint("BOTTOMRIGHT", f.switchNote, "TOPRIGHT", 0, 14)
+    f.alerts:SetScript("OnClick", function()
+      W.SetAlertMode(W.NextAlertMode())
+      BG:RefreshView("pvp")
+    end)
+    f.alertsNote = UI.Text(right, 11, C.text3, { wrap = true })
+    f.alertsNote:SetPoint("BOTTOMLEFT", f.alerts, "TOPLEFT", 0, 8)
+    f.alertsNote:SetPoint("RIGHT", -16, 0)
 
     f:SetScript("OnSizeChanged", function(self, w)
       self.left:SetWidth(math.floor((w - PAD * 2 - 18) * 0.6))
@@ -172,6 +197,9 @@ BG:RegisterView("pvp", {
     f.hunters:SetText(#lines > 0 and table.concat(lines, "\n") or "Aún nadie ha cazado a un buscado.")
     f.how:SetText("Cada muerte de un miembro suma 1 a la recompensa del que le mató (2 si le sacaba 10 niveles o más). "
       .. "Quien le mate se lleva la recompensa más 1 punto, y la recompensa vuelve a cero.")
+    local mode = W.AlertMode()
+    f.alerts:SetText(ALERT_LABEL[mode])
+    f.alertsNote:SetText(ALERT_NOTE[mode])
     local on = W.Enabled()
     f.switch:SetText(on and "Apuntar mis muertes y bajas: sí" or "Apuntar mis muertes y bajas: no")
     f.switchNote:SetText(on and "Tu addon apunta solo lo tuyo, con el resumen de muerte y tu golpe final." or "Apagado: tu addon no apunta nada tuyo, pero sigues viendo la lista.")
@@ -185,7 +213,12 @@ BG:On("BG_WANTED_CHANGED", function()
 end)
 
 BG.commands = BG.commands or {}
-BG.commands.sebusca = function()
+BG.commands.sebusca = function(arg)
+  if arg == "avisos" then
+    W.SetAlertMode(W.NextAlertMode())
+    BG:Print(ALERT_SAID[W.AlertMode()])
+    return
+  end
   if not (BG.window and BG.window:IsShown()) then
     BG:ToggleWindow()
   end

@@ -1,6 +1,6 @@
 {
   "name": "@blazonguild/addon",
-  "version": "0.29.4",
+  "version": "0.30.0",
   "private": true,
   "type": "module",
   "description": "In-game addon for World of Warcraft: Forever (Lua). Node only runs its offline checks and the dev install.",
